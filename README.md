@@ -8,4 +8,6 @@ The frontend is a Vite development app. The backend runs in hub, provider and co
 
 The sign-in page also allows registration of student accounts. Each new account has its own identity and student role; the example internship and UniVault record remain linked to the seeded demo student, so new accounts start without those demo requests or records. Existing Keycloak realms must enable registration and add `student` to the realm's default role, because realm import does not update an existing realm.
 
+The management demo account combines the developer and administrator roles. It can register organisations and applications, approve organisations, and enable or disable applications. Existing realms need the developer role assigned to the administrator account; sign out and back in after role changes.
+
 This project covers selected syllabus topics that fit the consent prototype, not the complete syllabus. See [SYLLABUS_MAP.md](SYLLABUS_MAP.md) for source-level mapping and intentional gaps.

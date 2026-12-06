@@ -28,7 +28,7 @@
     {"id":"6cbf4890-dc0d-44de-a95c-753fd64f52a1","username":"student","enabled":true,"firstName":"Mira","lastName":"Rao","email":"student@example.test","emailVerified":true,"realmRoles":["student"],"credentials":[{"type":"password","value":"${DEMO_STUDENT_PASSWORD}","temporary":false}]},
     {"username":"recruiter","enabled":true,"firstName":"Ari","lastName":"Shah","email":"recruiter@example.test","emailVerified":true,"realmRoles":["recruiter"],"credentials":[{"type":"password","value":"${DEMO_RECRUITER_PASSWORD}","temporary":false}]},
     {"username":"developer","enabled":true,"firstName":"Olive","lastName":"Chen","email":"developer@example.test","emailVerified":true,"realmRoles":["developer"],"credentials":[{"type":"password","value":"${DEMO_DEVELOPER_PASSWORD}","temporary":false}]},
-    {"username":"administrator","enabled":true,"firstName":"Sam","lastName":"Patel","email":"admin@example.test","emailVerified":true,"realmRoles":["administrator"],"credentials":[{"type":"password","value":"${DEMO_ADMIN_PASSWORD}","temporary":false}]},
+    {"username":"administrator","enabled":true,"firstName":"Sam","lastName":"Patel","email":"admin@example.test","emailVerified":true,"realmRoles":["administrator","developer"],"credentials":[{"type":"password","value":"${DEMO_ADMIN_PASSWORD}","temporary":false}]},
     {"username":"service-account-talentportal","enabled":true,"serviceAccountClientId":"talentportal","realmRoles":["consumer"]},
     {"username":"service-account-univault","enabled":true,"serviceAccountClientId":"univault","realmRoles":["provider"]}
   ]

@@ -10,8 +10,7 @@ import { ManagementWorkspace } from './pages/ManagementWorkspace'
 const demos = [
   { username: 'student', title: 'Student', description: 'Manage permissions and records' },
   { username: 'recruiter', title: 'Recruiter', description: 'Request verification' },
-  { username: 'developer', title: 'Developer', description: 'Register applications' },
-  { username: 'administrator', title: 'Administrator', description: 'Manage organisations and access' },
+  { username: 'administrator', title: 'Management', description: 'Register and manage organisations and applications' },
 ]
 
 function App() {
