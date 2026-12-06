@@ -1,5 +1,16 @@
 # Threat model
 
-ConsentHub stores consent metadata, not academic records. UniVault is responsible for obtaining an authenticated authorization decision before any protected disclosure; unavailability must deny disclosure. Requests must bind the subject, provider, consumer, approved fields and purpose. Authorization must atomically check active status, expiration, revocation, usage allowance and application status, and defend against replay. Authentication, ownership and isolation must be enforced server-side. Audit events must omit academic values, credentials and tokens.
+ConsentHub stores permissions and access metadata. UniVault stores original academic records and performs the final disclosure. TalentPortal can reach the provider API but cannot reach the provider or ConsentHub databases over the configured network.
 
-The system cannot prevent subsequent misuse or deletion of data already disclosed, force a dishonest provider to enforce decisions, or guarantee anonymity. A disclosure authorized before revocation may complete afterward. This is an academic prototype, not a production-certified service. No actual security guarantee exists until the implementation and its tests establish it.
+| Risk | Prototype control |
+| --- | --- |
+| Token forgery or the wrong caller | Keycloak-signed JWTs, issuer and audience checks, role and authorized-client checks |
+| Cross-user access | Student queries are scoped to the authenticated JWT subject. TalentPortal binds applications to the recruiter. |
+| Scope expansion | Approval must stay inside the requested fields, duration and usage bounds. |
+| Excessive disclosure | UniVault projects approved fields locally and evaluates fixed predicates. |
+| Race between usage, revocation and disable | Conditional MongoDB updates and transactional decisions. Successful authorizations write against active grant and application records. |
+| Replayed authorization | Unique provider, consumer and request identifier. A duplicate never returns a new allow. |
+| Authorization unavailable | UniVault requires a successful allow decision before returning academic information. |
+| Sensitive logs | Audit events contain IDs, decision and time. They omit tokens, secrets and academic values. |
+
+The provider is trusted to authenticate the consumer and report its identity accurately. The local setup pre-links one fictional student. It does not implement self-service identity proof, transport security outside localhost, production database credentials, audit tamper resistance, or abuse controls such as rate limits. A participating consumer may misuse information it already received. Revocation affects decisions after the revocation is stored, while a previously authorized disclosure may complete.

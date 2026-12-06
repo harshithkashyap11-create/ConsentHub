@@ -1,13 +1,14 @@
 # Implementation status
 
-- [x] Record project specification and development constraints.
-- [ ] Establish runnable Spring Boot, React, MongoDB and Keycloak foundation.
-- [ ] Authenticate users and service identities; enforce ownership.
-- [ ] Build consent request, approval, revocation and application registration.
-- [ ] Enforce policy and atomic, replay-safe authorization with transactional auditing.
-- [ ] Integrate independent UniVault and TalentPortal services.
-- [ ] Demonstrate minimum disclosure, audit history, and the full workflow.
-- [ ] Complete security, concurrent integration, end-to-end and performance testing.
-- [ ] Provide developer and administrator experiences and academic release documentation.
-
-Optional: Node.js notifications and XML/DTD manifest import. Faculty requirements for these and plain JavaScript remain to be confirmed.
+- [x] Local Compose stack, Keycloak realm, bounded consent lifecycle and atomic approvals.
+- [x] Authenticated student, developer, administrator and service routes.
+- [x] Fixed predicates, isolated provider records, protected disclosure and audit history.
+- [x] Organisation and application registration with administrator approval and enable/disable.
+- [x] Provider authorization, replay protection, transactional audit and atomic usage limits.
+- [x] React workspaces, faculty demo guide, Swagger and syllabus links.
+- [x] Local functional and concurrency verification with a reproducible benchmark.
+- [ ] Production credential provisioning, TLS and database authentication.
+- [ ] Verified self-service identity linking for additional universities and students.
+- [ ] Broader developer analytics and notifications.
+- [ ] Optional Node.js notifications and XML/DTD manifest import. Confirm faculty requirements before treating them as syllabus coverage.
+- [ ] Publish a GitHub release after selecting a remote.

@@ -1,19 +1,35 @@
 # ConsentHub
 
-An academic prototype for fine-grained consent between a student, an independent data provider (UniVault), and a consumer (TalentPortal). The provider keeps the original records and must enforce every authorization decision. Only fictional records are intended.
+ConsentHub lets a student approve a limited disclosure from UniVault to TalentPortal. The demo uses one fictional academic record and a software engineering internship. TalentPortal can receive a yes or no answer to “Is the student's CGPA at least 8.0?” without receiving the exact CGPA.
 
-The [project specification](docs/PROJECT_SPECIFICATION.md) describes the intended system. See [roadmap](ROADMAP.md) for actual implementation status and [threat model](docs/THREAT_MODEL.md) for limits. Do not treat planned behavior as implemented or use the prototype with real personal data.
+## Run the local demo
 
-## Current state
+Install Docker with Compose, Make, Bash, OpenSSL and curl. Run:
 
-This is an early foundation, not a working consent platform. The React screen displays backend health and cannot grant permissions. The backend has a policy evaluator and requires JWT authentication on non-health routes, but consent, identity provisioning, atomic authorization, provider enforcement and auditing are not yet implemented. The evaluator is a preview and must not be used to authorize disclosure. See [roadmap](ROADMAP.md).
+```sh
+make demo
+```
 
-## Local foundation
+Open http://localhost:5173. The setup command generates private credentials in `.env`. Start with `recruiter` in TalentPortal and `student` in ConsentHub. The guide has the full sequence, including approval, access denial, audit history and revocation. [Faculty demo guide](docs/DEMO.md)
 
-Install Docker and Compose, copy `.env.example` to `.env`, and choose local Keycloak administrator credentials. Run `make start`, then visit http://localhost:5173. Use `make stop` to stop services; persisted development volumes are retained. The Compose configuration is for local development only: MongoDB has no authentication, the identity provider uses development mode, and it must not be exposed publicly. Keycloak has no configured ConsentHub realm or users yet. The backend's MongoDB-aware health endpoint may initially report unavailable while the replica set elects a primary.
+| Service | Local entry point |
+| --- | --- |
+| ConsentHub | http://localhost:5173 |
+| UniVault | http://localhost:5173/univault |
+| TalentPortal | http://localhost:5173/talentportal |
+| Keycloak | http://localhost:8081 |
+| ConsentHub API | http://localhost:8080 |
+| UniVault API | http://localhost:8082 |
+| TalentPortal API | http://localhost:8083 |
 
-For local backend tests use Java 17+ and Maven 3.9+: `cd backend && mvn test`. For the UI build use Node 22+: `cd frontend && npm ci && npm run build`. Tests currently do not prove the real MongoDB or Keycloak integration.
+`make stop` stops the stack and preserves the demo volumes. Keep `.env` with the volumes because Keycloak imports its realm only on first startup.
 
-The MongoDB-backed `AtomicUsageCounter` is an isolated primitive, tested against a real database for concurrent consumption and several denial cases. It is not exposed as an authorization API: replay protection, transactionally coupled decisions/audit, authenticated application status and provider integration are still required. The Maven tests use Testcontainers and therefore require a running Docker daemon.
+## Verify
 
-The isolated consent lifecycle logic checks ownership, pending status, approved field subsets, expiration and usage bounds. It produces a request transition and a grant together. A MongoDB transaction persists both, and integration tests cover concurrent approval and rollback on insert failure. This service is not accessible through an API and requires an authenticated caller and trusted request-creation flow before use.
+- `make test` runs the Spring tests, including MongoDB Testcontainers. It requires JDK 17+, Maven 3.9+, and Docker.
+- `make build` installs locked frontend dependencies and builds React. It requires Node.js 22.
+- After running `npm ci` and `npm exec playwright install chromium` in `frontend/`, run `make test-e2e` against the running stack.
+- `make benchmark` runs the provider concurrency check and prints timing and throughput.
+- `make seed-demo` creates indexes. The synthetic identity, application registrations and record are seeded automatically at startup.
+
+The local Compose uses isolated databases without DB authentication and Keycloak in development mode. Keep it on localhost and use fictional records. The [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT_MODEL.md), [API contract](frontend/public/openapi.json) and local [Swagger UI](http://localhost:5173/api-docs.html), [syllabus map](SYLLABUS_MAP.md), [benchmark](docs/BENCHMARK.md), and [roadmap](ROADMAP.md) describe the implementation and its limits.
