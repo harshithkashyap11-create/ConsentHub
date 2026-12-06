@@ -100,6 +100,7 @@ export function StudentWorkspace() {
     {error && <p className="alert alert-danger" role="alert">{error}</p>}
     {notice && <p className="alert alert-success" role="status">{notice}</p>}
     <section className="records-summary" aria-labelledby="records-title"><div><p className="eyebrow">University records</p><h2 id="records-title">My records</h2><p>UniVault is the university provider for the demo academic record. It checks your permission before sharing information.</p></div><span className="records-tag" role="status">{providerStatus}</span></section>
+    <section className="sample-certificates" aria-labelledby="samples-title"><p className="eyebrow">Fictional examples</p><h2 id="samples-title">Sample certificates</h2><p>Illustrations for the prototype; these are not uploaded or verified records.</p><div className="certificate-list">{['Certificate of Achievement', 'Academic Merit Certificate', 'Course Completion Certificate'].map((title, index) => <article className="panel certificate" key={title}><span className="certificate-number">SAMPLE / 0{index + 1}</span><h3>{title}</h3><p>Awarded to Mira Rao</p><small>Demo University · Fictional specimen</small></article>)}</div></section>
     <div className="workspace-grid">
       <section aria-labelledby="requests"><h2 id="requests">Consent requests</h2>
         {pending.length ? pending.map(request => <RequestCard key={request.id} request={request} busy={busy} act={act} />) :
