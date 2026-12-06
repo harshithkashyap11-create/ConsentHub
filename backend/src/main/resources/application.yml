@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: consenthub
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/consenthub}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/consenthub}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
