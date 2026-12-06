@@ -1,21 +1,45 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './style.css'
+import { identity, session } from './services/apiClient'
+import { role, StudentWorkspace } from './pages/StudentWorkspace'
+import { TalentPortal, UniVault } from './pages/IntegrationWorkspace'
+import { ManagementWorkspace } from './pages/ManagementWorkspace'
 
 function App() {
-  const [status, setStatus] = useState('Checking connection…')
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('/actuator/health', { signal: controller.signal })
-      .then(response => setStatus(response.ok ? 'Connected' : 'Service unavailable'))
-      .catch(() => { if (!controller.signal.aborted) setStatus('Service unavailable') })
-    return () => controller.abort()
-  }, [])
-  return <div className="shell"><header><div className="brand"><span className="brand-mark">C</span> ConsentHub</div><span className="environment">ACADEMIC PROTOTYPE</span></header>
-    <main className="container"><div className="eyebrow">YOUR PRIVACY, YOUR CONTROL</div><h1>Share permission,<br/><em>not unnecessary information.</em></h1><p className="intro">ConsentHub is being built to help you decide what independent applications can access and for how long.</p>
-    <section className="status-panel" aria-labelledby="status-heading"><div><div className="eyebrow">SYSTEM STATUS</div><h2 id="status-heading">Building the foundation</h2><p>The consent workflow is not available yet. No permissions can be granted from this screen.</p></div><div className="connection" role="status"><span className="dot"/>Backend: {status}</div></section>
-    <section className="steps" aria-labelledby="journey-heading"><div className="section-title"><h2 id="journey-heading">How it will work</h2><span>THE CONSENT JOURNEY</span></div><div className="row g-4">{[['01','Review','See who is asking, why they need access, and which details they request.'],['02','Choose','Approve only the information and duration you are comfortable sharing.'],['03','Stay in control','Review access history and revoke future access through participating providers.']].map(([n,title,description]) => <article className="col-md-4" key={n}><div className="step"><span>{n}</span><h3>{title}</h3><p>{description}</p></div></article>)}</div></section></main><footer>ConsentHub <span>·</span> Built for thoughtful sharing</footer></div>
+  const [ready, setReady] = useState(false)
+  const [signedIn, setSignedIn] = useState(false)
+  const [error, setError] = useState(false)
+  const page = window.location.pathname
+  useEffect(() => { session.then(setSignedIn).catch(() => setError(true)).finally(() => setReady(true)) }, [])
+  const title = page === '/talentportal' ? 'TalentPortal' : page === '/univault' ? 'UniVault' : 'ConsentHub'
+  return <div className="shell">
+    <header className="site-header">
+      <a className="brand" href="/"><span className="brand-mark" aria-hidden="true">C</span>ConsentHub</a>
+      <nav aria-label="Applications"><a aria-current={page === '/' ? 'page' : undefined} href="/">ConsentHub</a>
+        <a aria-current={page === '/univault' ? 'page' : undefined} href="/univault">UniVault</a>
+        <a aria-current={page === '/talentportal' ? 'page' : undefined} href="/talentportal">TalentPortal</a>
+      </nav>
+      {signedIn && <button className="secondary-button" onClick={() => void identity.logout({ redirectUri: window.location.origin + page })}>Sign out</button>}
+    </header>
+    <main className="container">
+      {!ready ? <p role="status">Connecting to sign-in…</p> : error ? <p role="alert">Sign-in is unavailable. Confirm Keycloak is running and reload.</p> :
+        !signedIn ? <div className="sign-in"><p className="eyebrow">Education and recruitment demo</p><h1>{title}</h1>
+          <p>{page === '/talentportal' ? 'Sign in as the demo recruiter to request academic verification.' :
+            page === '/univault' ? 'Sign in as the demo student to check your linked academic record.' :
+            'Sign in to review and manage requests to share academic information.'}</p>
+          <button className="primary-button" onClick={() => void identity.login()}>Sign in</button></div> :
+        page === '/talentportal' && role('recruiter') ? <TalentPortal /> :
+        page === '/univault' && role('student') ? <UniVault /> :
+        page === '/' && role('student') ? <StudentWorkspace /> :
+        page === '/' && (role('developer') || role('administrator')) ? <ManagementWorkspace admin={role('administrator')} /> :
+        <div className="sign-in"><h1>{title}</h1><p>{page === '/talentportal' ? 'TalentPortal requires the recruiter account.' :
+          'This page requires a student or ConsentHub management account.'} Sign out to switch accounts.</p></div>}
+    </main>
+    <footer>ConsentHub <span aria-hidden="true">·</span> Academic prototype with fictional records
+      <span aria-hidden="true">·</span><a href="/api-docs.html">API reference</a></footer>
+  </div>
 }
 
-createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>)
+createRoot(document.getElementById('root')!).render(<App />)

@@ -1,0 +1,1460 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ConsentHub API",
+    "version": "0.1.0",
+    "description": "Local academic prototype. Your role and application registration control access."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5173",
+      "description": "Local frontend API proxy"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/api/v1/consent-requests": {
+      "post": {
+        "summary": "Create a consent request",
+        "description": "Required identity: OAuth consumer client.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "hours": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      24,
+                      168
+                    ]
+                  },
+                  "uses": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      5,
+                      -1
+                    ],
+                    "description": "-1 denotes unlimited use."
+                  },
+                  "subjectId": {
+                    "type": "string"
+                  },
+                  "providerId": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "enum": [
+                      "INTERNSHIP_ELIGIBILITY"
+                    ]
+                  }
+                },
+                "required": [
+                  "fields",
+                  "hours",
+                  "uses",
+                  "subjectId",
+                  "providerId",
+                  "purpose"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List your consent requests",
+        "description": "Required identity: Student.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConsentRequest"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/consents": {
+      "get": {
+        "summary": "List your consents",
+        "description": "Required identity: Student.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Grant"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/consents/{id}": {
+      "get": {
+        "summary": "Read your consent",
+        "description": "Required identity: Student.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Grant"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/requests/{id}/approve": {
+      "post": {
+        "summary": "Approve selected fields",
+        "description": "Required identity: Student.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "uses": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      5,
+                      -1
+                    ],
+                    "description": "-1 denotes unlimited use."
+                  }
+                },
+                "required": [
+                  "fields",
+                  "expiresAt",
+                  "uses"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{id}/reject": {
+      "post": {
+        "summary": "Reject a consent request",
+        "description": "Required identity: Student.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/consents/{id}/revoke": {
+      "post": {
+        "summary": "Revoke an active grant",
+        "description": "Required identity: Student.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-events": {
+      "get": {
+        "summary": "List attempts for your records",
+        "description": "Required identity: Student.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEvent"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/access/preview": {
+      "post": {
+        "summary": "Preview policy without consuming usage",
+        "description": "Required identity: OAuth provider client.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grantId": {
+                    "type": "string"
+                  },
+                  "subjectId": {
+                    "type": "string"
+                  },
+                  "consumerId": {
+                    "type": "string"
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "accessId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "grantId",
+                  "subjectId",
+                  "consumerId",
+                  "fields",
+                  "purpose"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/access/authorize": {
+      "post": {
+        "summary": "Authorize and consume a disclosure",
+        "description": "Required identity: OAuth provider client.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grantId": {
+                    "type": "string"
+                  },
+                  "subjectId": {
+                    "type": "string"
+                  },
+                  "consumerId": {
+                    "type": "string"
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "accessId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "grantId",
+                  "subjectId",
+                  "consumerId",
+                  "fields",
+                  "purpose",
+                  "accessId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations": {
+      "post": {
+        "summary": "Register an organisation",
+        "description": "Required identity: Developer.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications": {
+      "get": {
+        "summary": "List applications you own",
+        "description": "Required identity: Developer.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Application"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Register an application",
+        "description": "Required identity: Developer.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "organisationId": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "provider",
+                      "consumer"
+                    ]
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "organisationId",
+                  "kind",
+                  "fields"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{id}": {
+      "get": {
+        "summary": "Read an application you own",
+        "description": "Required identity: Developer.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/organisations/{id}/approve": {
+      "post": {
+        "summary": "Approve an organisation",
+        "description": "Required identity: Administrator.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/applications/{id}/enable": {
+      "post": {
+        "summary": "Enable a registered application",
+        "description": "Required identity: Administrator.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/applications/{id}/disable": {
+      "post": {
+        "summary": "Disable a registered application",
+        "description": "Required identity: Administrator.",
+        "tags": [
+          "ConsentHub"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/univault": {
+      "get": {
+        "summary": "Read demo provider status",
+        "description": "Required identity: Student.",
+        "tags": [
+          "UniVault"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "provider": {
+                      "type": "string"
+                    },
+                    "record": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/univault/disclosures": {
+      "post": {
+        "summary": "Request authorized fields",
+        "description": "Required identity: OAuth consumer client.",
+        "tags": [
+          "UniVault"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disclosure"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grantId": {
+                    "type": "string"
+                  },
+                  "subjectId": {
+                    "type": "string"
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "accessId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "grantId",
+                  "subjectId",
+                  "fields",
+                  "purpose",
+                  "accessId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/talentportal": {
+      "get": {
+        "summary": "List your internship applications",
+        "description": "Required identity: Recruiter.",
+        "tags": [
+          "TalentPortal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InternshipApplication"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/talentportal/requests": {
+      "post": {
+        "summary": "Request verification for the demo applicant",
+        "description": "Required identity: Recruiter.",
+        "tags": [
+          "TalentPortal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternshipApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "hours": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      24,
+                      168
+                    ]
+                  },
+                  "uses": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      5,
+                      -1
+                    ],
+                    "description": "-1 denotes unlimited use."
+                  }
+                },
+                "required": [
+                  "fields",
+                  "hours",
+                  "uses"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/talentportal/verify": {
+      "post": {
+        "summary": "Verify an internship applicant",
+        "description": "Required identity: Recruiter.",
+        "tags": [
+          "TalentPortal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disclosure"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "503": {
+            "description": "A required service is unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grantId": {
+                    "type": "string"
+                  },
+                  "accessId": {
+                    "type": "string"
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "grantId",
+                  "fields"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Field": {
+        "type": "string",
+        "enum": [
+          "fullName",
+          "branch",
+          "graduationYear",
+          "cgpa",
+          "cgpa_at_least_8",
+          "no_pending_subjects",
+          "branch_it_or_cse",
+          "graduation_year_2029"
+        ]
+      },
+      "ConsentRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "consumerId": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "requestedFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "maximumExpiry": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maximumUses": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "purpose": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "Grant": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "consumerId": {
+            "type": "string"
+          },
+          "approvedFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "remainingUses": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "REVOKED"
+            ]
+          }
+        },
+        "required": []
+      },
+      "AuditEvent": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string"
+              },
+              "consumer": {
+                "type": "string"
+              },
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "consumerId": {
+            "type": "string"
+          },
+          "grantId": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": []
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "provider",
+              "consumer"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      },
+      "InternshipApplication": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "candidate": {
+            "type": "string"
+          },
+          "recruiterId": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "Disclosure": {
+        "description": "Only approved requested fields appear. A single CGPA threshold request returns a boolean.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "verification": {
+                "const": "cgpa_at_least_8"
+              },
+              "eligible": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "verification",
+              "eligible"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean"
+              ]
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "minProperties": 1
+          }
+        ]
+      }
+    }
+  }
+}

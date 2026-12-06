@@ -6,3 +6,5 @@ dist/
 target/
 .idea/
 *.log
+test-results/
+playwright-report/
