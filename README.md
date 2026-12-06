@@ -15,3 +15,5 @@ Install Docker and Compose, copy `.env.example` to `.env`, and choose local Keyc
 For local backend tests use Java 17+ and Maven 3.9+: `cd backend && mvn test`. For the UI build use Node 22+: `cd frontend && npm ci && npm run build`. Tests currently do not prove the real MongoDB or Keycloak integration.
 
 The MongoDB-backed `AtomicUsageCounter` is an isolated primitive, tested against a real database for concurrent consumption and several denial cases. It is not exposed as an authorization API: replay protection, transactionally coupled decisions/audit, authenticated application status and provider integration are still required. The Maven tests use Testcontainers and therefore require a running Docker daemon.
+
+The isolated consent lifecycle logic checks ownership, pending status, approved field subsets, expiration and usage bounds. It produces a request transition and a grant together, but persistence and an atomic approval transaction are not implemented. It is not accessible through an API.
