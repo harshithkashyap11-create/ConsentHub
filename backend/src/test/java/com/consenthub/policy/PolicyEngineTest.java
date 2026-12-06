@@ -24,6 +24,11 @@ class PolicyEngineTest {
         assertFalse(engine.evaluate(context("student-1", "talentportal", Set.of("cgpa"), "INTERNSHIP", now.plusSeconds(60), true, 1)).allowed());
         assertFalse(engine.evaluate(context("student-1", "talentportal", Set.of("cgpa_at_least_8"), "OTHER", now.plusSeconds(60), true, 1)).allowed());
     }
+    @Test void rejectsMissingIdentity() {
+        assertFalse(new PolicyEngine().evaluate(context(null, "talentportal", Set.of("cgpa_at_least_8"), "INTERNSHIP", now.plusSeconds(60), true, 1)).allowed());
+        var missing = new PolicyContext(null, "univault", "talentportal", Set.of("cgpa_at_least_8"), "INTERNSHIP", now.plusSeconds(60), true, 1, null, "univault", "talentportal", Set.of("cgpa_at_least_8"), "INTERNSHIP", now);
+        assertFalse(new PolicyEngine().evaluate(missing).allowed());
+    }
     @Test void rejectsExpiredRevokedAndExhaustedGrants() {
         var engine = new PolicyEngine();
         assertFalse(engine.evaluate(context("student-1", "talentportal", Set.of("cgpa_at_least_8"), "INTERNSHIP", now, true, 1)).allowed());

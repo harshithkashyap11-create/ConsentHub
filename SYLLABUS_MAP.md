@@ -6,6 +6,7 @@
 | II | Asynchronous programming and error handling | [React entry](frontend/src/main.tsx) |
 | III | Spring Boot, configuration and security | [application](backend/src/main/java/com/consenthub/ConsentHubApplication.java), [configuration](backend/src/main/resources/application.yml), [security](backend/src/main/java/com/consenthub/security/SecurityConfig.java) |
 | III | Policy abstraction | [AccessPolicy](backend/src/main/java/com/consenthub/policy/AccessPolicy.java), [PolicyEngine](backend/src/main/java/com/consenthub/policy/PolicyEngine.java), [tests](backend/src/test/java/com/consenthub/policy/PolicyEngineTest.java) |
+| III/V | Atomic conditional MongoDB update | [counter](backend/src/main/java/com/consenthub/authorization/AtomicUsageCounter.java), [concurrency tests](backend/src/test/java/com/consenthub/authorization/AtomicUsageCounterTest.java) |
 | IV | React components, hooks and rendering | [React entry](frontend/src/main.tsx) |
 | V | MongoDB connection configuration | [configuration](backend/src/main/resources/application.yml), [Compose](compose.yaml); persistence and queries planned |
 
