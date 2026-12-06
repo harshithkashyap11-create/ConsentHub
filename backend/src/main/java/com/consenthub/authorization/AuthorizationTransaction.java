@@ -1,0 +1,55 @@
+package com.consenthub.authorization;
+
+import com.mongodb.MongoException;
+import java.time.Instant;
+import java.util.Date;
+import java.util.Set;
+import org.bson.Document;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.mongodb.MongoTransactionManager;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** Persists the decision, audit event and usage change together. */
+public final class AuthorizationTransaction {
+    private final MongoTemplate mongo;
+    private final TransactionTemplate transaction;
+    private final AtomicUsageCounter counter;
+
+    public AuthorizationTransaction(MongoTemplate mongo, MongoTransactionManager manager) {
+        this.mongo = mongo;
+        this.transaction = new TransactionTemplate(manager);
+        this.counter = new AtomicUsageCounter(mongo);
+    }
+
+    public boolean authorize(String accessId, String grantId, String subject, String provider,
+                             String consumer, Set<String> fields, String purpose, Instant now) {
+        if (accessId == null || accessId.isBlank()) return false;
+        for (int attempt = 0; ; attempt++) {
+            try {
+                return Boolean.TRUE.equals(transaction.execute(status -> {
+                    var key = new Document("provider", provider).append("request", accessId);
+                    var decision = new Document("_id", key).append("grantId", grantId);
+                    mongo.insert(decision, "access_decisions");
+                    boolean allowed = counter.consume(grantId, subject, provider, consumer, fields, purpose, now);
+                    mongo.insert(new Document("_id", key).append("subjectId", subject)
+                        .append("providerId", provider).append("consumerId", consumer)
+                        .append("grantId", grantId).append("allowed", allowed).append("at", Date.from(now)), "audit_events");
+                    mongo.updateFirst(org.springframework.data.mongodb.core.query.Query.query(
+                        org.springframework.data.mongodb.core.query.Criteria.where("_id").is(key)),
+                        new org.springframework.data.mongodb.core.query.Update().set("allowed", allowed), "access_decisions");
+                    return allowed;
+                }));
+            } catch (DataAccessException ex) {
+                for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+                    if (cause instanceof MongoException mongoError) {
+                        if (mongoError.getCode() == 11000) return false;
+                        if (attempt < 4 && mongoError.hasErrorLabel("TransientTransactionError")) break;
+                        throw ex;
+                    }
+                    if (cause.getCause() == null) throw ex;
+                }
+            }
+        }
+    }
+}
