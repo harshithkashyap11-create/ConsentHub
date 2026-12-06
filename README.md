@@ -6,4 +6,6 @@ UniVault remains the source of the synthetic academic record. ConsentHub stores 
 
 The frontend is a Vite development app. The backend runs in hub, provider and consumer modes and needs MongoDB configured as a replica set for transactions, plus Keycloak using the supplied realm. Start each service with its environment variables from `.env.example` (copy it to `.env` and provide local credentials). The previous Docker-based setup has been removed; provision MongoDB and Keycloak separately.
 
+The sign-in page also allows registration of student accounts. Each new account has its own identity and student role; the example internship and UniVault record remain linked to the seeded demo student, so new accounts start without those demo requests or records. Existing Keycloak realms must enable registration and add `student` to the realm's default role, because realm import does not update an existing realm.
+
 This project covers selected syllabus topics that fit the consent prototype, not the complete syllabus. See [SYLLABUS_MAP.md](SYLLABUS_MAP.md) for source-level mapping and intentional gaps.

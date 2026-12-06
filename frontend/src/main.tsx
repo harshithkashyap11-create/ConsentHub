@@ -29,7 +29,8 @@ function App() {
           <p>{page === '/talentportal' ? 'Sign in as the demo recruiter to request academic verification.' :
             page === '/univault' ? 'Sign in as the demo student to check your linked academic record.' :
             'Sign in to review and manage requests to share academic information.'}</p>
-          <button className="primary-button" onClick={() => void identity.login()}>Sign in</button></div> :
+          <div className="action-row"><button className="primary-button" onClick={() => void identity.login()}>Sign in</button>
+          <button className="secondary-button" onClick={() => void identity.register()}>Create account</button></div></div> :
         page === '/talentportal' && role('recruiter') ? <TalentPortal /> :
         page === '/univault' && role('student') ? <UniVault /> :
         page === '/' && role('student') ? <StudentWorkspace /> :

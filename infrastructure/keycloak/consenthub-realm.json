@@ -2,8 +2,9 @@
   "realm": "consenthub",
   "enabled": true,
   "sslRequired": "external",
-  "registrationAllowed": false,
-  "roles": { "realm": [{"name":"student"},{"name":"recruiter"},{"name":"developer"},{"name":"administrator"},{"name":"provider"},{"name":"consumer"}] },
+  "registrationAllowed": true,
+  "defaultRole": {"name":"default-roles-consenthub", "composite":true, "clientRole":false},
+  "roles": { "realm": [{"name":"student"},{"name":"recruiter"},{"name":"developer"},{"name":"administrator"},{"name":"provider"},{"name":"consumer"},{"name":"default-roles-consenthub","composite":true,"composites":{"realm":["student"]}}] },
   "clients": [
     {
       "clientId":"consenthub-web","enabled":true,"publicClient":true,"standardFlowEnabled":true,
