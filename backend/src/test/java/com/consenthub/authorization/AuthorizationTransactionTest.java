@@ -16,6 +16,25 @@ import static org.junit.jupiter.api.Assertions.*;
 @Testcontainers
 class AuthorizationTransactionTest {
     @Container static MongoDBContainer mongo = new MongoDBContainer("mongo:7.0");
+    @Test void disabledConsumerCannotUseAnExistingGrant() {
+        try (var client = MongoClients.create(mongo.getReplicaSetUrl())) {
+            var factory = new SimpleMongoClientDatabaseFactory(client, "disabled_consumer_test");
+            var db = new MongoTemplate(factory);
+            var applications = new com.consenthub.application.ApplicationRegistry(db);
+            applications.seedDemo();
+            var service = new AuthorizationTransaction(db, new MongoTransactionManager(factory), applications);
+            var now = Instant.now();
+            var fields = Set.of("cgpa_at_least_8");
+            db.getCollection("consents").insertOne(new Document("_id", "grant").append("subjectId", "student")
+                .append("providerId", "univault").append("consumerId", "talentportal").append("approvedFields", java.util.List.copyOf(fields))
+                .append("purpose", "INTERNSHIP").append("status", "ACTIVE").append("expiresAt", java.util.Date.from(now.plusSeconds(300)))
+                .append("remainingUses", 1L));
+            assertTrue(applications.enableApplication("talentportal", false));
+            assertFalse(service.authorize("disabled", "grant", "student", "univault", "talentportal", fields, "INTERNSHIP", now));
+            assertTrue(applications.enableApplication("talentportal", true));
+            assertTrue(service.authorize("enabled", "grant", "student", "univault", "talentportal", fields, "INTERNSHIP", now));
+        }
+    }
     @Test void replayNeverGrantsAnotherDisclosureAndDecisionIsAudited() {
         try (var client = MongoClients.create(mongo.getReplicaSetUrl())) {
             var factory = new SimpleMongoClientDatabaseFactory(client, "authorization_test");

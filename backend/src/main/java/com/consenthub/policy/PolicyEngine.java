@@ -11,7 +11,7 @@ public final class PolicyEngine {
         c -> result(valid(c.grantPurpose()) && Objects.equals(c.grantPurpose(), c.purpose()), "PURPOSE_MISMATCH"),
         c -> result(c.active(), "NOT_ACTIVE"),
         c -> result(c.now().isBefore(c.expiresAt()), "EXPIRED"),
-        c -> result(c.remainingUses() > 0, "EXHAUSTED")
+        c -> result(c.remainingUses() == -1 || c.remainingUses() > 0, "EXHAUSTED")
     );
     public PolicyDecision evaluate(PolicyContext context) {
         try {

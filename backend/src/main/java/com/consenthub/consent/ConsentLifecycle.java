@@ -11,7 +11,7 @@ public final class ConsentLifecycle {
         if (fields == null || fields.isEmpty() || fields.stream().anyMatch(f -> f == null || f.isBlank())
                 || !request.requestedFields().containsAll(fields) || expiry == null || now == null
                 || request.maximumExpiry() == null || !expiry.isAfter(now) || expiry.isAfter(request.maximumExpiry())
-                || uses <= 0 || uses > request.maximumUses()) throw new IllegalArgumentException("Invalid approval bounds");
+                || !withinUsageLimit(uses, request.maximumUses())) throw new IllegalArgumentException("Invalid approval bounds");
         var grant = new ConsentGrant(request.id(), request.subjectId(), request.providerId(), request.consumerId(), fields, request.purpose(), expiry, uses);
         return new Approval(request.withStatus(RequestStatus.APPROVED), grant);
     }
@@ -19,6 +19,11 @@ public final class ConsentLifecycle {
         checkPendingOwner(request, actor);
         return request.withStatus(RequestStatus.REJECTED);
     }
+    private boolean withinUsageLimit(long uses, long maximum) {
+        if (maximum == -1) return uses == -1 || uses > 0;
+        return uses > 0 && uses <= maximum;
+    }
+
     private void checkPendingOwner(ConsentRequest request, String actor) {
         if (request == null || actor == null || actor.isBlank() || !actor.equals(request.subjectId()) || request.status() != RequestStatus.PENDING)
             throw new IllegalArgumentException("Request is unavailable");

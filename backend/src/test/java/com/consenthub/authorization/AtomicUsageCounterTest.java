@@ -17,6 +17,24 @@ import static org.junit.jupiter.api.Assertions.*;
 @Testcontainers
 class AtomicUsageCounterTest {
     @Container static MongoDBContainer mongo = new MongoDBContainer("mongo:7.0");
+    @Test void unlimitedGrantPermitsRepeatedUseUntilRevoked() {
+        try (var client = MongoClients.create(mongo.getReplicaSetUrl())) {
+            var db = new MongoTemplate(client, "unlimited_test");
+            var now = Instant.now();
+            db.getCollection("consents").insertOne(new Document("_id", "unlimited").append("subjectId", "student-1")
+                .append("providerId", "univault").append("consumerId", "talentportal")
+                .append("approvedFields", java.util.List.of("cgpa_at_least_8")).append("purpose", "INTERNSHIP")
+                .append("status", "ACTIVE").append("expiresAt", java.util.Date.from(now.plusSeconds(300)))
+                .append("remainingUses", -1L));
+            var counter = new AtomicUsageCounter(db);
+            for (int use = 0; use < 6; use++) {
+                assertTrue(counter.consume("unlimited", "student-1", "univault", "talentportal", Set.of("cgpa_at_least_8"), "INTERNSHIP", now));
+            }
+            db.getCollection("consents").updateOne(new Document("_id", "unlimited"),
+                new Document("$set", new Document("status", "REVOKED")));
+            assertFalse(counter.consume("unlimited", "student-1", "univault", "talentportal", Set.of("cgpa_at_least_8"), "INTERNSHIP", now));
+        }
+    }
     @Test void refusesMismatchedExpiredAndRevokedGrantsWithoutConsuming() {
         try (var client = MongoClients.create(mongo.getReplicaSetUrl())) {
             var db = new MongoTemplate(client, "consenthub_test");

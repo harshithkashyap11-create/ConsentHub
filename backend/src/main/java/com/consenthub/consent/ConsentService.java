@@ -29,7 +29,7 @@ public final class ConsentService {
     public ConsentRequest request(String subject, String provider, String consumer,
                                   Set<String> fields, String purpose, int hours, int uses) {
         if (!ApplicationRegistry.STUDENT.equals(subject) || !ApplicationRegistry.PURPOSE.equals(purpose)
-                || !Set.of(1, 24, 168).contains(hours) || !Set.of(1, 5).contains(uses)
+                || !Set.of(1, 24, 168).contains(hours) || !Set.of(1, 5, -1).contains(uses)
                 || !validFields(fields) || provider == null)
             throw new IllegalArgumentException("Invalid request");
         if (!applications.permits(provider, "provider", fields, false)
