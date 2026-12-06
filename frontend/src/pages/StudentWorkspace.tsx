@@ -24,8 +24,8 @@ type Audit = { _id: string, accessId: string, at: string, providerId: string, co
 const displayName = (id: string) => id === 'talentportal' ? 'TalentPortal' : id === 'univault' ? 'UniVault' : id
 const date = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-function RequestCard({ request, busy, act }: {
-  request: ConsentRequest, busy: boolean, act: (path: string, data: object) => Promise<void>
+function RequestCard({ request, busy, act, shareAgain }: {
+  request: ConsentRequest, busy: boolean, shareAgain: boolean, act: (path: string, data: object) => Promise<void>
 }) {
   const [fields, setFields] = useState<string[]>(request.requestedFields.filter(field => field === 'cgpa_at_least_8'))
   const [hours, setHours] = useState(1)
@@ -54,7 +54,7 @@ function RequestCard({ request, busy, act }: {
       {request.maximumUses === -1 && <option value={-1}>Unlimited</option>}
       </select></label>
     </div>
-    <div className="action-row"><button className="primary-button" disabled={busy || !fields.length}>Approve selected</button>
+    <div className="action-row"><button className="primary-button" disabled={busy || !fields.length}>{shareAgain ? 'Share again' : 'Approve selected'}</button>
       <button type="button" className="secondary-button" disabled={busy} onClick={() => void act('/requests/' + request.id + '/reject', {})}>Reject request</button></div>
   </form>
 }
@@ -103,7 +103,7 @@ export function StudentWorkspace() {
     <section className="sample-certificates" aria-labelledby="samples-title"><p className="eyebrow">Fictional examples</p><h2 id="samples-title">Sample certificates</h2><p>Illustrations for the prototype; these are not uploaded or verified records.</p><div className="certificate-list">{['Certificate of Achievement', 'Academic Merit Certificate', 'Course Completion Certificate'].map((title, index) => <article className="panel certificate" key={title}><span className="certificate-number">SAMPLE / 0{index + 1}</span><h3>{title}</h3><p>Awarded to Mira Rao</p><small>Demo University · Fictional specimen</small></article>)}</div></section>
     <div className="workspace-grid">
       <section aria-labelledby="requests"><h2 id="requests">Consent requests</h2>
-        {pending.length ? pending.map(request => <RequestCard key={request.id} request={request} busy={busy} act={act} />) :
+        {pending.length ? pending.map(request => <RequestCard key={request.id} request={request} busy={busy} act={act} shareAgain={grants.some(grant => grant.consumerId === request.consumerId)} />) :
           <div className="panel empty">{busy ? 'Loading requests…' : 'No pending requests.'}</div>}
       </section>
       <section aria-labelledby="grants"><h2 id="grants">Permissions</h2>

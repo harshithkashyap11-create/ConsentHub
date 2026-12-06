@@ -38,17 +38,6 @@ export function TalentPortal() {
     } catch (failed) { setMessages(current => ({ ...current, [id]: failed instanceof Error ? failed.message : 'Verification failed.' })) }
     finally { setBusy(false) }
   }
-  const requestAgain = async (application: Application) => {
-    setBusy(true)
-    setError('')
-    setNotice('')
-    try {
-      const next = await api<Application>('/talentportal/requests', { fields: application.fields, hours: 24, uses })
-      setApplications(current => [next, ...current])
-      setNotice('New request sent. The student must approve it before sharing again.')
-    } catch (failed) { setError(failed instanceof Error ? failed.message : 'Request failed.') }
-    finally { setBusy(false) }
-  }
   return <>
     <div className="page-heading"><div><p className="eyebrow">Recruiter workspace</p><h1>TalentPortal</h1>
       <p>Request academic verification for a fictional internship applicant.</p></div></div>
@@ -71,9 +60,7 @@ export function TalentPortal() {
         <h3>{application.title}</h3><p>{application.candidate}</p>
         <div className="action-row">
           {(application.fields ?? []).map(field => <button className={field === 'cgpa_at_least_8' ? 'primary-button' : 'secondary-button'} key={field} disabled={busy} onClick={() => void verify(application._id, field)}>Check {fieldNames[field] ?? field}</button>)}
-          {application.fields?.length > 0 && <button className="secondary-button" disabled={busy} onClick={() => void requestAgain(application)}>Request to share again</button>}
         </div>
-        <small>A new request uses the access limit selected above and requires student approval.</small>
         {messages[application._id] && <p className="result" role="status">{messages[application._id]}</p>}
       </article>) : <p className="panel empty">No requests submitted.</p>}</section>
     </div>
