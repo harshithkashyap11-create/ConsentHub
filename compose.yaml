@@ -1,3 +1,4 @@
+name: consenthub-dev
 services:
   mongo:
     image: mongo:7.0
@@ -18,17 +19,26 @@ services:
     restart: "no"
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
-    command: ["start-dev"]
+    command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?Set KEYCLOAK_ADMIN in .env}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env}
+      KC_HOSTNAME: http://localhost:8081
+      TALENTPORTAL_SECRET: ${TALENTPORTAL_SECRET:?Run make setup}
+      UNIVAULT_SECRET: ${UNIVAULT_SECRET:?Run make setup}
+      DEMO_STUDENT_PASSWORD: ${DEMO_STUDENT_PASSWORD:?Run make setup}
+      DEMO_RECRUITER_PASSWORD: ${DEMO_RECRUITER_PASSWORD:?Run make setup}
+      DEMO_DEVELOPER_PASSWORD: ${DEMO_DEVELOPER_PASSWORD:?Run make setup}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?Run make setup}
     ports:
       - "127.0.0.1:8081:8080"
     volumes:
       - keycloak-data:/opt/keycloak/data
+      - ./infrastructure/keycloak/consenthub-realm.json:/opt/keycloak/data/import/consenthub-realm.json:ro
   backend:
     build: ./backend
     environment:
+      CONSENTHUB_DEMO: "true"
       MONGODB_URI: mongodb://mongo:27017/consenthub?replicaSet=rs0
       OIDC_ISSUER_URI: http://localhost:8081/realms/consenthub
       OIDC_JWK_SET_URI: http://keycloak:8080/realms/consenthub/protocol/openid-connect/certs
@@ -37,10 +47,50 @@ services:
         condition: service_completed_successfully
     ports:
       - "127.0.0.1:8080:8080"
+  university-db:
+    image: mongo:7.0
+    volumes:
+      - university-data:/data/db
+    networks: [university-data]
+  employer-db:
+    image: mongo:7.0
+    volumes:
+      - employer-data:/data/db
+    networks: [employer-data]
+  univault:
+    build: ./backend
+    environment:
+      CONSENTHUB_MODE: provider
+      CONSENTHUB_DEMO: "true"
+      CONSENTHUB_HUB_URL: http://backend:8080
+      CONSENTHUB_TOKEN_URL: http://keycloak:8080/realms/consenthub/protocol/openid-connect/token
+      CONSENTHUB_CLIENT_SECRET: ${UNIVAULT_SECRET:?Run make setup}
+      MONGODB_URI: mongodb://university-db:27017/univault
+      OIDC_ISSUER_URI: http://localhost:8081/realms/consenthub
+      OIDC_JWK_SET_URI: http://keycloak:8080/realms/consenthub/protocol/openid-connect/certs
+    depends_on: [university-db, keycloak]
+    networks: [default, university-data]
+    ports: ["127.0.0.1:8082:8080"]
+  talentportal:
+    build: ./backend
+    environment:
+      CONSENTHUB_MODE: consumer
+      CONSENTHUB_HUB_URL: http://backend:8080
+      CONSENTHUB_PROVIDER_URL: http://univault:8080
+      CONSENTHUB_TOKEN_URL: http://keycloak:8080/realms/consenthub/protocol/openid-connect/token
+      CONSENTHUB_CLIENT_SECRET: ${TALENTPORTAL_SECRET:?Run make setup}
+      MONGODB_URI: mongodb://employer-db:27017/talentportal
+      OIDC_ISSUER_URI: http://localhost:8081/realms/consenthub
+      OIDC_JWK_SET_URI: http://keycloak:8080/realms/consenthub/protocol/openid-connect/certs
+    depends_on: [employer-db, keycloak, univault]
+    networks: [default, employer-data]
+    ports: ["127.0.0.1:8083:8080"]
   frontend:
     build: ./frontend
     environment:
       API_PROXY_TARGET: http://backend:8080
+      UNIVAULT_PROXY_TARGET: http://univault:8080
+      TALENTPORTAL_PROXY_TARGET: http://talentportal:8080
     depends_on:
       - backend
     ports:
@@ -48,3 +98,10 @@ services:
 volumes:
   mongo-data:
   keycloak-data:
+  university-data:
+  employer-data:
+networks:
+  university-data:
+    internal: true
+  employer-data:
+    internal: true

@@ -1,5 +1,8 @@
-.PHONY: start stop test build
-start:
+.PHONY: start stop test build setup
+setup:
+	bash scripts/setup.sh
+
+start: setup
 	docker compose up --build -d
 stop:
 	docker compose down

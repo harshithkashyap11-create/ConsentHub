@@ -1,6 +1,7 @@
 package com.consenthub.authorization;
 
 import com.mongodb.MongoException;
+import com.consenthub.application.ApplicationRegistry;
 import java.time.Instant;
 import java.util.Date;
 import java.util.Set;
@@ -15,9 +16,15 @@ public final class AuthorizationTransaction {
     private final MongoTemplate mongo;
     private final TransactionTemplate transaction;
     private final AtomicUsageCounter counter;
+    private final ApplicationRegistry applications;
 
     public AuthorizationTransaction(MongoTemplate mongo, MongoTransactionManager manager) {
+        this(mongo, manager, null);
+    }
+
+    public AuthorizationTransaction(MongoTemplate mongo, MongoTransactionManager manager, ApplicationRegistry applications) {
         this.mongo = mongo;
+        this.applications = applications;
         this.transaction = new TransactionTemplate(manager);
         this.counter = new AtomicUsageCounter(mongo);
     }
@@ -28,10 +35,13 @@ public final class AuthorizationTransaction {
         for (int attempt = 0; ; attempt++) {
             try {
                 return Boolean.TRUE.equals(transaction.execute(status -> {
-                    var key = new Document("provider", provider).append("request", accessId);
+                    var key = new Document("provider", provider).append("consumer", consumer).append("request", accessId);
                     var decision = new Document("_id", key).append("grantId", grantId);
                     mongo.insert(decision, "access_decisions");
-                    boolean allowed = counter.consume(grantId, subject, provider, consumer, fields, purpose, now);
+                    boolean registered = applications == null ||
+                        (applications.permits(provider, "provider", fields, true)
+                            && applications.permits(consumer, "consumer", fields, true));
+                    boolean allowed = registered && counter.consume(grantId, subject, provider, consumer, fields, purpose, now);
                     mongo.insert(new Document("_id", key).append("subjectId", subject)
                         .append("providerId", provider).append("consumerId", consumer)
                         .append("grantId", grantId).append("allowed", allowed).append("at", Date.from(now)), "audit_events");

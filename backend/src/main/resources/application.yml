@@ -8,6 +8,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
+          audiences: consenthub-api
           issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/consenthub}
           jwk-set-uri: ${OIDC_JWK_SET_URI:http://localhost:8081/realms/consenthub/protocol/openid-connect/certs}
 management:

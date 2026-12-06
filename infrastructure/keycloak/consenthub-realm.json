@@ -1,0 +1,34 @@
+{
+  "realm": "consenthub",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": { "realm": [{"name":"student"},{"name":"recruiter"},{"name":"developer"},{"name":"administrator"},{"name":"provider"},{"name":"consumer"}] },
+  "clients": [
+    {
+      "clientId":"consenthub-web","enabled":true,"publicClient":true,"standardFlowEnabled":true,
+      "directAccessGrantsEnabled":false,"redirectUris":["http://localhost:5173/*"],
+      "webOrigins":["http://localhost:5173"],
+      "attributes":{"pkce.code.challenge.method":"S256"},
+      "protocolMappers":[{"name":"ConsentHub API audience","protocol":"openid-connect","protocolMapper":"oidc-audience-mapper","config":{"included.custom.audience":"consenthub-api","access.token.claim":"true","id.token.claim":"false"}}]
+    },
+    {
+      "clientId":"talentportal","enabled":true,"secret":"${TALENTPORTAL_SECRET}","publicClient":false,
+      "standardFlowEnabled":false,"directAccessGrantsEnabled":false,"serviceAccountsEnabled":true,
+      "protocolMappers":[{"name":"Service API audience","protocol":"openid-connect","protocolMapper":"oidc-audience-mapper","config":{"included.custom.audience":"consenthub-api","access.token.claim":"true","id.token.claim":"false"}}]
+    },
+    {
+      "clientId":"univault","enabled":true,"secret":"${UNIVAULT_SECRET}","publicClient":false,
+      "standardFlowEnabled":false,"directAccessGrantsEnabled":false,"serviceAccountsEnabled":true,
+      "protocolMappers":[{"name":"ConsentHub API audience","protocol":"openid-connect","protocolMapper":"oidc-audience-mapper","config":{"included.custom.audience":"consenthub-api","access.token.claim":"true","id.token.claim":"false"}}]
+    }
+  ],
+  "users": [
+    {"id":"6cbf4890-dc0d-44de-a95c-753fd64f52a1","username":"student","enabled":true,"firstName":"Mira","lastName":"Rao","email":"student@example.test","emailVerified":true,"realmRoles":["student"],"credentials":[{"type":"password","value":"${DEMO_STUDENT_PASSWORD}","temporary":false}]},
+    {"username":"recruiter","enabled":true,"firstName":"Ari","lastName":"Shah","email":"recruiter@example.test","emailVerified":true,"realmRoles":["recruiter"],"credentials":[{"type":"password","value":"${DEMO_RECRUITER_PASSWORD}","temporary":false}]},
+    {"username":"developer","enabled":true,"firstName":"Olive","lastName":"Chen","email":"developer@example.test","emailVerified":true,"realmRoles":["developer"],"credentials":[{"type":"password","value":"${DEMO_DEVELOPER_PASSWORD}","temporary":false}]},
+    {"username":"administrator","enabled":true,"firstName":"Sam","lastName":"Patel","email":"admin@example.test","emailVerified":true,"realmRoles":["administrator"],"credentials":[{"type":"password","value":"${DEMO_ADMIN_PASSWORD}","temporary":false}]},
+    {"username":"service-account-talentportal","enabled":true,"serviceAccountClientId":"talentportal","realmRoles":["consumer"]},
+    {"username":"service-account-univault","enabled":true,"serviceAccountClientId":"univault","realmRoles":["provider"]}
+  ]
+}
