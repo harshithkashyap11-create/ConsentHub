@@ -60,6 +60,7 @@ function RequestCard({ request, busy, act }: {
 }
 
 export function StudentWorkspace() {
+  const [providerStatus, setProviderStatus] = useState('Connecting to UniVault…')
   const [requests, setRequests] = useState<ConsentRequest[]>([])
   const [grants, setGrants] = useState<Grant[]>([])
   const [audit, setAudit] = useState<Audit[]>([])
@@ -79,6 +80,7 @@ export function StudentWorkspace() {
     finally { setBusy(false) }
   }
   useEffect(() => { void refresh() }, [])
+  useEffect(() => { api<{ provider: string }>('/univault').then(() => setProviderStatus('Provider connected')).catch(() => setProviderStatus('Provider unavailable')) }, [])
   const act = async (path: string, data: object) => {
     setBusy(true)
     setError('')
@@ -97,6 +99,7 @@ export function StudentWorkspace() {
       <button className="secondary-button" disabled={busy} onClick={() => { setError(''); setNotice(''); void refresh() }}>Refresh</button></div>
     {error && <p className="alert alert-danger" role="alert">{error}</p>}
     {notice && <p className="alert alert-success" role="status">{notice}</p>}
+    <section className="records-summary" aria-labelledby="records-title"><div><p className="eyebrow">University records</p><h2 id="records-title">My records</h2><p>UniVault is the university provider for the demo academic record. It checks your permission before sharing information.</p></div><span className="records-tag" role="status">{providerStatus}</span></section>
     <div className="workspace-grid">
       <section aria-labelledby="requests"><h2 id="requests">Consent requests</h2>
         {pending.length ? pending.map(request => <RequestCard key={request.id} request={request} busy={busy} act={act} />) :
