@@ -1,3 +1,12 @@
 # Syllabus map
 
-Implementation links will be added as features are verified. Web fundamentals, JavaScript/XML, Bootstrap/Spring Boot, React, and Node.js/MongoDB coverage are currently planned. Optional Node.js and XML are not yet implemented.
+| Unit | Concept | Actual implementation |
+| --- | --- | --- |
+| I | HTML document and responsive CSS | [HTML](frontend/index.html), [CSS](frontend/src/style.css) |
+| II | Asynchronous programming and error handling | [React entry](frontend/src/main.tsx) |
+| III | Spring Boot, configuration and security | [application](backend/src/main/java/com/consenthub/ConsentHubApplication.java), [configuration](backend/src/main/resources/application.yml), [security](backend/src/main/java/com/consenthub/security/SecurityConfig.java) |
+| III | Policy abstraction | [AccessPolicy](backend/src/main/java/com/consenthub/policy/AccessPolicy.java), [PolicyEngine](backend/src/main/java/com/consenthub/policy/PolicyEngine.java), [tests](backend/src/test/java/com/consenthub/policy/PolicyEngineTest.java) |
+| IV | React components, hooks and rendering | [React entry](frontend/src/main.tsx) |
+| V | MongoDB connection configuration | [configuration](backend/src/main/resources/application.yml), [Compose](compose.yaml); persistence and queries planned |
+
+XML/DTD and Node.js notification service are optional and remain planned. Bootstrap is included in the frontend. This map will grow as features are implemented.
