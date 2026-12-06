@@ -68,6 +68,14 @@ class ConsentController {
     @GetMapping("/audit-events")
     List<Document> audit(@AuthenticationPrincipal Jwt actor) { return consent.audit(student(actor)); }
 
+    @PostMapping("/access/preview")
+    com.consenthub.policy.PolicyDecision preview(@AuthenticationPrincipal Jwt actor, @RequestBody AccessRequest request) {
+        var provider = IdentityResolver.service(actor, "provider");
+        if (!validId(request.grantId()) || !validId(request.subjectId()) || !validId(request.consumerId()) || !validId(request.purpose()))
+            throw new IllegalArgumentException("Invalid preview request");
+        return consent.preview(request.grantId(), request.subjectId(), provider, request.consumerId(), request.fields(), request.purpose());
+    }
+
     @PostMapping("/access/authorize")
     Map<String, Boolean> authorize(@AuthenticationPrincipal Jwt actor, @RequestBody AccessRequest request) {
         var provider = IdentityResolver.service(actor, "provider");

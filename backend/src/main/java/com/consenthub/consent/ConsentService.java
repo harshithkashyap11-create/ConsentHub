@@ -1,6 +1,9 @@
 package com.consenthub.consent;
 
 import com.consenthub.application.ApplicationRegistry;
+import com.consenthub.policy.PolicyContext;
+import com.consenthub.policy.PolicyDecision;
+import com.consenthub.policy.PolicyEngine;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -34,6 +37,19 @@ public final class ConsentService {
             throw new IllegalArgumentException("Application is unavailable");
         return mongo.insert(new ConsentRequest(UUID.randomUUID().toString(), subject, provider, consumer, fields,
             purpose, Instant.now().plusSeconds(hours * 3600L), uses, RequestStatus.PENDING), "consent_requests");
+    }
+
+    public PolicyDecision preview(String id, String subject, String provider, String consumer,
+                                  Set<String> fields, String purpose) {
+        if (!validFields(fields) || !applications.permits(provider, "provider", fields, false)
+                || !applications.permits(consumer, "consumer", fields, false))
+            return PolicyDecision.deny("APPLICATION_OR_FIELDS_UNAVAILABLE");
+        var grant = mongo.findOne(owned(subject, id), Document.class, "consents");
+        if (grant == null) return PolicyDecision.deny("GRANT_UNAVAILABLE");
+        return new PolicyEngine().evaluate(new PolicyContext(grant.getString("subjectId"), grant.getString("providerId"),
+            grant.getString("consumerId"), Set.copyOf(grant.getList("approvedFields", String.class)), grant.getString("purpose"),
+            grant.getDate("expiresAt").toInstant(), "ACTIVE".equals(grant.getString("status")),
+            ((Number) grant.get("remainingUses")).longValue(), subject, provider, consumer, fields, purpose, Instant.now()));
     }
 
     public List<ConsentRequest> requests(String subject) {

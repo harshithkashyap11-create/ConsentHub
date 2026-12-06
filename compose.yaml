@@ -3,6 +3,7 @@ services:
   mongo:
     image: mongo:7.0
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    networks: [consent-data]
     volumes:
       - mongo-data:/data/db
     healthcheck:
@@ -12,6 +13,7 @@ services:
       retries: 20
   mongo-init:
     image: mongo:7.0
+    networks: [consent-data]
     depends_on:
       mongo:
         condition: service_healthy
@@ -37,6 +39,7 @@ services:
       - ./infrastructure/keycloak/consenthub-realm.json:/opt/keycloak/data/import/consenthub-realm.json:ro
   backend:
     build: ./backend
+    networks: [default, consent-data]
     environment:
       CONSENTHUB_DEMO: "true"
       MONGODB_URI: mongodb://mongo:27017/consenthub?replicaSet=rs0
@@ -101,6 +104,8 @@ volumes:
   university-data:
   employer-data:
 networks:
+  consent-data:
+    internal: true
   university-data:
     internal: true
   employer-data:

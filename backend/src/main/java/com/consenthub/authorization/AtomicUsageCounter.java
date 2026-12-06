@@ -4,7 +4,8 @@ import java.time.Instant;
 import java.util.Set;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
+import org.bson.Document;
+import org.springframework.data.mongodb.core.query.BasicQuery;
 import org.springframework.data.mongodb.core.query.Update;
 
 /** Atomically consumes a limited grant. This primitive is not a complete authorization protocol. */
@@ -17,7 +18,9 @@ public final class AtomicUsageCounter {
             .and("providerId").is(provider).and("consumerId").is(consumer)
             .and("approvedFields").all(fields).and("purpose").is(purpose)
             .and("status").is("ACTIVE").and("expiresAt").gt(now).and("remainingUses").gt(0);
-        return mongo.updateFirst(Query.query(criteria), new Update().inc("remainingUses", -1), "consents").getModifiedCount() == 1;
+        var query = new BasicQuery(criteria.getCriteriaObject().append("$expr",
+            new Document("$gt", java.util.List.of("$expiresAt", "$$NOW"))));
+        return mongo.updateFirst(query, new Update().inc("remainingUses", -1), "consents").getModifiedCount() == 1;
     }
     private static boolean valid(String value) { return value != null && !value.isBlank(); }
 }

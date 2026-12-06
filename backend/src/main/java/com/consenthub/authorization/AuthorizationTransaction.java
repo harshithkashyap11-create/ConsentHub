@@ -7,6 +7,9 @@ import java.util.Date;
 import java.util.Set;
 import org.bson.Document;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.mongodb.MongoTransactionManager;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -39,22 +42,28 @@ public final class AuthorizationTransaction {
                     var decision = new Document("_id", key).append("grantId", grantId);
                     mongo.insert(decision, "access_decisions");
                     boolean registered = applications == null ||
-                        (applications.permits(provider, "provider", fields, true)
-                            && applications.permits(consumer, "consumer", fields, true));
+                        (applications.permits(provider, "provider", fields, false)
+                            && applications.permits(consumer, "consumer", fields, false));
                     boolean allowed = registered && counter.consume(grantId, subject, provider, consumer, fields, purpose, now);
+                    if (allowed && applications != null
+                            && (!applications.permits(provider, "provider", fields, true)
+                            || !applications.permits(consumer, "consumer", fields, true))) {
+                        // Roll back consumption if an application changed while the decision was in progress.
+                        status.setRollbackOnly();
+                        return false;
+                    }
                     mongo.insert(new Document("_id", key).append("subjectId", subject)
                         .append("providerId", provider).append("consumerId", consumer)
                         .append("grantId", grantId).append("allowed", allowed).append("at", Date.from(now)), "audit_events");
-                    mongo.updateFirst(org.springframework.data.mongodb.core.query.Query.query(
-                        org.springframework.data.mongodb.core.query.Criteria.where("_id").is(key)),
-                        new org.springframework.data.mongodb.core.query.Update().set("allowed", allowed), "access_decisions");
+                    mongo.updateFirst(Query.query(Criteria.where("_id").is(key)),
+                        new Update().set("allowed", allowed), "access_decisions");
                     return allowed;
                 }));
             } catch (DataAccessException ex) {
                 for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
                     if (cause instanceof MongoException mongoError) {
                         if (mongoError.getCode() == 11000) return false;
-                        if (attempt < 4 && mongoError.hasErrorLabel("TransientTransactionError")) break;
+                        if (attempt < 8 && mongoError.hasErrorLabel("TransientTransactionError")) break;
                         throw ex;
                     }
                     if (cause.getCause() == null) throw ex;
