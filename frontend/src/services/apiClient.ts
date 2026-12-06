@@ -15,12 +15,18 @@ export async function api<T>(path: string, payload?: object): Promise<T> {
     cache: 'no-store',
   })
   if (!response.ok) {
+    const contentType = response.headers.get('content-type') ?? ''
+    if (contentType.includes('application/json')) {
+      const problem = await response.json() as { message?: string; detail?: string; error?: string }
+      if (problem.message) throw new Error(problem.message)
+      if (problem.detail) throw new Error(problem.detail)
+    }
     switch (response.status) {
-      case 400: throw new Error('Check the selected fields and permission limits.')
+      case 400: throw new Error('The request is invalid. Check the entered values.')
       case 401: throw new Error('Your session has expired. Sign in again.')
       case 403: throw new Error('Access denied.')
       case 404: throw new Error('This item is unavailable.')
-      case 409: throw new Error('An item with this ID already exists.')
+      case 409: throw new Error('That identifier is already in use.')
       default: throw new Error('The service is temporarily unavailable.')
     }
   }

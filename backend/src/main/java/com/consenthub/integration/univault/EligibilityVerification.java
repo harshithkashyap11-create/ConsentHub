@@ -23,8 +23,10 @@ final class EligibilityVerification {
             };
             projected.put(field, value);
         }
-        if (fields.size() == 1 && fields.contains("cgpa_at_least_8"))
-            return Map.of("verification", "cgpa_at_least_8", "eligible", projected.get("cgpa_at_least_8"));
+        if (fields.size() == 1) {
+            String field = fields.iterator().next();
+            return Map.of("verification", field, "result", projected.get(field));
+        }
         return projected;
     }
 

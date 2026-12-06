@@ -19,7 +19,7 @@ type ConsentRequest = {
 type Grant = {
   _id: string, approvedFields: string[], status: string, expiresAt: string, consumerId: string, remainingUses: number
 }
-type Audit = { _id: { request: string }, at: string, consumerId: string, allowed: boolean }
+type Audit = { _id: string, accessId: string, at: string, providerId: string, consumerId: string, allowed: boolean, reason?: string }
 
 const displayName = (id: string) => id === 'talentportal' ? 'TalentPortal' : id === 'univault' ? 'UniVault' : id
 const date = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -94,7 +94,7 @@ export function StudentWorkspace() {
   return <>
     <div className="page-heading"><div><p className="eyebrow">Student workspace</p><h1>Your permissions</h1>
       <p>Review requests and control future access to your academic information.</p></div>
-      <button className="secondary-button" disabled={busy} onClick={() => { setError(''); void refresh() }}>Refresh</button></div>
+      <button className="secondary-button" disabled={busy} onClick={() => { setError(''); setNotice(''); void refresh() }}>Refresh</button></div>
     {error && <p className="alert alert-danger" role="alert">{error}</p>}
     {notice && <p className="alert alert-success" role="status">{notice}</p>}
     <div className="workspace-grid">
@@ -118,9 +118,9 @@ export function StudentWorkspace() {
     </div>
     <section aria-labelledby="history" className="history"><h2 id="history">Access history</h2>
       <div className="panel">{audit.length ? <div className="table-responsive"><table className="table mb-0">
-        <thead><tr><th scope="col">Application</th><th scope="col">Outcome</th><th scope="col">Time</th></tr></thead>
-        <tbody>{audit.map(event => <tr key={event.consumerId + event._id.request}><td>{displayName(event.consumerId)}</td>
-          <td>{event.allowed ? 'Allowed' : 'Denied'}</td><td>{date(event.at)}</td></tr>)}</tbody>
+        <thead><tr><th scope="col">Application</th><th scope="col">Provider</th><th scope="col">Outcome</th><th scope="col">Details</th><th scope="col">Time</th></tr></thead>
+        <tbody>{audit.map(event => <tr key={event._id}><td>{displayName(event.consumerId)}</td><td>{displayName(event.providerId)}</td>
+          <td>{event.allowed ? 'Allowed' : 'Denied'}</td><td>{event.reason ?? '—'}</td><td>{date(event.at)}</td></tr>)}</tbody>
       </table></div> : <p className="empty">No access attempts yet.</p>}</div>
     </section>
   </>

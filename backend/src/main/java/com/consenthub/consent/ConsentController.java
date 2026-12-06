@@ -95,8 +95,13 @@ class ConsentController {
 @RestControllerAdvice
 class ConsentErrors {
     @ExceptionHandler(IllegalArgumentException.class)
-    ResponseEntity<Void> badRequest() { return ResponseEntity.badRequest().build(); }
+    ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException error) {
+        return ResponseEntity.badRequest().body(Map.of("error", "INVALID_REQUEST", "message", error.getMessage()));
+    }
 
     @ExceptionHandler(DuplicateKeyException.class)
-    ResponseEntity<Void> duplicate() { return ResponseEntity.status(HttpStatus.CONFLICT).build(); }
+    ResponseEntity<Map<String, String>> duplicate() {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(Map.of("error", "DUPLICATE_RESOURCE", "message", "That identifier is already in use."));
+    }
 }

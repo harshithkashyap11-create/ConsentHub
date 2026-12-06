@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '../services/apiClient'
 import { fieldNames } from './StudentWorkspace'
 
-type Application = { _id: string, title: string, candidate: string }
+type Application = { _id: string, title: string, candidate: string, fields: string[] }
 
 export function TalentPortal() {
   const [applications, setApplications] = useState<Application[]>([])
@@ -27,10 +27,13 @@ export function TalentPortal() {
   }
   const verify = async (id: string, field: string) => {
     setBusy(true)
+    setError('')
+    setNotice('')
     try {
       const result = await api<Record<string, unknown>>('/talentportal/verify', { grantId: id, fields: [field], accessId: crypto.randomUUID() })
-      const message = field === 'cgpa_at_least_8' ? 'Eligibility result: ' + (result.eligible ? 'Eligible' : 'Not eligible') :
-        (fieldNames[field] ?? field) + ': ' + String(result[field])
+      const value = result.result ?? result[field]
+      const message = field === 'cgpa_at_least_8' ? 'Eligibility result: ' + (value ? 'Eligible' : 'Not eligible') :
+        (fieldNames[field] ?? field) + ': ' + String(value)
       setMessages(current => ({ ...current, [id]: message }))
     } catch (failed) { setMessages(current => ({ ...current, [id]: failed instanceof Error ? failed.message : 'Verification failed.' })) }
     finally { setBusy(false) }
@@ -56,8 +59,7 @@ export function TalentPortal() {
       <section><h2>Submitted requests</h2>{applications.length ? applications.map(application => <article className="panel grant-card" data-testid={'application-' + application._id} key={application._id}>
         <h3>{application.title}</h3><p>{application.candidate}</p>
         <div className="action-row">
-          <button className="primary-button" disabled={busy} onClick={() => void verify(application._id, 'cgpa_at_least_8')}>Check eligibility</button>
-          <button className="secondary-button" disabled={busy} onClick={() => void verify(application._id, 'cgpa')}>Request exact CGPA</button>
+          {(application.fields ?? []).map(field => <button className={field === 'cgpa_at_least_8' ? 'primary-button' : 'secondary-button'} key={field} disabled={busy} onClick={() => void verify(application._id, field)}>Check {fieldNames[field] ?? field}</button>)}
         </div>
         {messages[application._id] && <p className="result" role="status">{messages[application._id]}</p>}
       </article>) : <p className="panel empty">No requests submitted.</p>}</section>

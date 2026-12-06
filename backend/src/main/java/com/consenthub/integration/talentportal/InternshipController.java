@@ -67,7 +67,8 @@ class InternshipController {
         }
         if (response == null || response.getString("id") == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         return applications.insert(new Document("_id", response.getString("id")).append("recruiterId", owner)
-            .append("title", "Software Engineering Internship").append("candidate", "Mira Rao"), "internship_applications");
+            .append("title", "Software Engineering Internship").append("candidate", "Mira Rao")
+            .append("fields", request.fields()), "internship_applications");
     }
 
     @PostMapping("/verify")

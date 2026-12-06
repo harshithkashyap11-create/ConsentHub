@@ -75,7 +75,9 @@ class ApplicationController {
     }
 
     private void validate(String id, String name) {
-        if (id == null || !id.matches("[a-z][a-z0-9-]{1,63}") || name == null || name.isBlank() || name.length() > 100)
-            throw new IllegalArgumentException("Invalid registration");
+        if (id == null || !id.matches("[a-z][a-z0-9-]{1,63}"))
+            throw new IllegalArgumentException("ID must start with a lowercase letter and contain only lowercase letters, numbers, or hyphens.");
+        if (name == null || name.isBlank() || name.length() > 100)
+            throw new IllegalArgumentException("Name is required and must be 100 characters or fewer.");
     }
 }
